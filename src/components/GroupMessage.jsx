@@ -14,6 +14,7 @@ import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import GroupPermission from './GroupPermission.jsx';
 import ClearUserChatModal from './ClearUserChatModal.jsx';
+import { createSocketConnection } from '../utils/socket-client.js';
 
 
 const GroupMessage = () => {
@@ -47,7 +48,6 @@ const GroupMessage = () => {
     const [activeModal, setActiveModal] = useState(null); 
     // values --> 'addMember' | 'removeMember' | 'groupInfo' | 'clearChat' | 'block' | 'exitGroup'
 
-
     // close menu/search on Escape
     useEffect(() => {
         const handleKeyDown = (e) => {
@@ -60,6 +60,44 @@ const GroupMessage = () => {
         window.addEventListener("keydown", handleKeyDown);
         return () => window.removeEventListener("keydown", handleKeyDown);
     }, []);
+
+    useEffect(() => {
+        
+        if (!id || !currentUser?._id) return;
+        let socket = createSocketConnection();
+        let currentUserId = currentUser?._id;
+        let name = currentUser?.name || "A member";
+
+        // handle notification when someone joins
+        let notifyWhenUsersJoin = ({ groupId, userId, name}) => {
+    
+            if (groupId === id && userId !== currentUserId) {
+                toast.success(`${name || "Random"} joined the group`,{duration:2500});
+            }
+        };
+    
+        let joinGroupChat = () => {
+            socket.emit("group:join", {
+                groupId: id,
+                userId: currentUserId,
+                name: name, // Send name so others can read it
+            });
+        };
+
+        socket.on("group:memberActive", notifyWhenUsersJoin);
+
+        if (socket.connected) {
+            joinGroupChat();
+        } else {
+            socket.once("connect", joinGroupChat);
+        }
+
+        return () => {
+            socket.emit("group:leave", { groupId: id, userId: currentUserId });
+            socket.off("group:memberActive", notifyWhenUsersJoin);
+            socket.off("connect", joinGroupChat);
+        };
+    }, [id, currentUser?._id]);
     
     const closeModal = () => setActiveModal(null);
 
@@ -115,6 +153,22 @@ const GroupMessage = () => {
         }
     }
 
+    const handleSendMessage = async()=>{
+        try {
+            if (!text?.trim() && !selectedFile) return;
+
+            let payload = {
+
+            };
+
+             let socket = createSocketConnection();
+                socket.emit("sendMessage",messagePayload);
+        } catch (error) {
+            console.log("some error", error);
+            toast.error(error.message || "Some error in uploading");
+            // setFileLoading(false)
+        }
+    }
     return (
     <>
     <main className="max-w-4xl w-full mx-auto h-[calc(100dvh-1rem)] flex flex-col backdrop-blur-sm my-2">
@@ -138,13 +192,14 @@ const GroupMessage = () => {
                         &nbsp; {grpMessage?.group?.description}
                     </h4>
                     <h4 className="text-xs text-emerald-100/75 truncate">
-                        {grpMessage?.group?.members?.length} members :: {
+                        {grpMessage?.group?.members?.length} Members - {
                             grpMessage?.group?.members
                                 ?.map(mem => mem?.userId?.name)
                                 .filter(Boolean)
                                 .join(", ")
                         }
                     </h4>
+                    <h4 className="text-xs text-emerald-100/75 truncate">Online Members</h4>
                 </div>
             </nav>
 
