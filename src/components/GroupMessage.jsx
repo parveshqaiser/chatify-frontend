@@ -72,7 +72,7 @@ const GroupMessage = () => {
         let notifyWhenUsersJoin = ({ groupId, userId, name}) => {
     
             if (groupId === id && userId !== currentUserId) {
-                toast.success(`${name || "Random"} joined the group`,{duration:2500});
+                toast(`${name || "Random"} joined the group `,{icon: "🎉", duration:2500});
             }
         };
     
@@ -101,7 +101,20 @@ const GroupMessage = () => {
     
     const closeModal = () => setActiveModal(null);
 
-    let handleFileChange = ()=>{}
+    let handleFileChange = (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+
+        setSelectedFile(file);
+        if (file.type.startsWith("image/") || file.type.startsWith("video/")) {
+            const previewUrl = URL.createObjectURL(file);
+            setFilePreview(previewUrl);
+        } else {
+            setFilePreview(null);
+        }
+        // Close attachment menu
+        setFileIcons(false);
+    };
 
     if(isGroupLoading || isCurUserLoading){
         return <LoadingMessage />
@@ -157,16 +170,24 @@ const GroupMessage = () => {
         try {
             if (!text?.trim() && !selectedFile) return;
 
-            let payload = {
-
+            let messageData = {
+                groupId : id,
+                senderId : currentUser?._id,
+                type : "text",
+                text: message?.trim() || null,
+                file: null,
             };
 
-             let socket = createSocketConnection();
-                socket.emit("sendMessage",messagePayload);
+            let socket = createSocketConnection();
+            socket.emit("sendMessage",messageData);
+
+            setMessage("");
+            setSelectedFile(null);
+
         } catch (error) {
             console.log("some error", error);
             toast.error(error.message || "Some error in uploading");
-            // setFileLoading(false)
+            setFileLoading(false)
         }
     }
     return (
@@ -310,6 +331,7 @@ const GroupMessage = () => {
                     </ul>
                 )}
             </div>
+
             {selectedFile && (
                 <div className="mb-2 flex items-center gap-2 rounded-lg bg-gray-100 p-2 dark:bg-gray-800">
                     {filePreview && selectedFile.type.startsWith("image/") ? (
