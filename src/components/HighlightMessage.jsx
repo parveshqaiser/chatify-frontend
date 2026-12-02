@@ -1,5 +1,6 @@
 
-import React from 'react'
+
+// this component is used in MessaageContent.jsx & in return part of ChatWindow component.
 
 const HighlightMessage = ({text, searchQuery}) => {
 
@@ -29,4 +30,4 @@ const HighlightMessage = ({text, searchQuery}) => {
     );
 }
 
-export default HighlightMessage
+export default HighlightMessage;
