@@ -8,13 +8,15 @@ import AddMembersModal from './AddMembersModal.jsx';
 import GroupViewModal from './GroupViewModal.jsx';
 import ExitGroupModal from './ExitGroupModal.jsx';
 import { Link } from 'react-router-dom';
-import { useClearUserConversationMutation, useExitGroupMutation, useFetchAllGroupDetailsQuery, useFetchGroupMessageQuery, useGetUserDetailsQuery } from '../redux/api.js';
+import { useClearUserConversationMutation, useExitGroupMutation, useFetchAllGroupDetailsQuery, useFetchGroupMessageQuery, useGetUserDetailsQuery, useUploadPresignedUrlMutation } from '../redux/api.js';
 import { LoadingMessage } from './Spinner.jsx';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
 import GroupPermission from './GroupPermission.jsx';
 import ClearUserChatModal from './ClearUserChatModal.jsx';
 import { createSocketConnection } from '../utils/socket-client.js';
+import axios from 'axios';
+import GroupMessageContent from './GroupMessageContent.jsx';
 
 
 const GroupMessage = () => {
@@ -29,14 +31,16 @@ const GroupMessage = () => {
     let [exitGroup, { isLoading: isExitSubmitting }] = useExitGroupMutation();
     let { data: { data: groupDetails } = [], refetch : refetchGroupDeatils } = useFetchAllGroupDetailsQuery();
     let [clearMessages] = useClearUserConversationMutation();
+    let [uploadFiles] = useUploadPresignedUrlMutation();
 
-    const [searchOpen, setSearchOpen] = useState(false); // no use as of now
     const [moreInfo, setMoreInfo] = useState(false);  // more info button in header
     const [fileIcons, setFileIcons] = useState(false);  // icons in send message
     const fileInputRef = useRef(null);  // for selecting images/videos
     const documentRef = useRef(null); // for selecting pdf/word
     const [fileLoading, setFileLoading] = useState(false);
     const [message, setMessage] = useState("");
+    const scrollBar = useRef();
+
 
     // for file upload
     const [selectedFile, setSelectedFile] = useState(null);
@@ -48,12 +52,15 @@ const GroupMessage = () => {
     const [activeModal, setActiveModal] = useState(null); 
     // values --> 'addMember' | 'removeMember' | 'groupInfo' | 'clearChat' | 'block' | 'exitGroup'
 
+    useEffect(()=>{
+        scrollBar.current?.scrollIntoView({behavior : "smooth"});
+    },[])
+
     // close menu/search on Escape
     useEffect(() => {
         const handleKeyDown = (e) => {
             if (e.key === "Escape") {
                 setMoreInfo(false);
-                // setSearchOpen(false);
                 setFileIcons(false);
             }
         };
@@ -75,6 +82,10 @@ const GroupMessage = () => {
                 toast(`${name || "Random"} joined the group `,{icon: "🎉", duration:2500});
             }
         };
+
+        let handleReceiveMessage = ()=>{
+            refetchGrpMsg();
+        }
     
         let joinGroupChat = () => {
             socket.emit("group:join", {
@@ -85,6 +96,7 @@ const GroupMessage = () => {
         };
 
         socket.on("group:memberActive", notifyWhenUsersJoin);
+        socket.on("receiveGroupMessage", handleReceiveMessage);
 
         if (socket.connected) {
             joinGroupChat();
@@ -95,7 +107,9 @@ const GroupMessage = () => {
         return () => {
             socket.emit("group:leave", { groupId: id, userId: currentUserId });
             socket.off("group:memberActive", notifyWhenUsersJoin);
-            socket.off("connect", joinGroupChat);
+            socket.off("connect", joinGroupChat); 
+            socket.off("receiveGroupMessage", handleReceiveMessage);
+
         };
     }, [id, currentUser?._id]);
     
@@ -168,7 +182,7 @@ const GroupMessage = () => {
 
     const handleSendMessage = async()=>{
         try {
-            if (!text?.trim() && !selectedFile) return;
+            if (!message?.trim() && !selectedFile) return;
 
             let messageData = {
                 groupId : id,
@@ -178,8 +192,60 @@ const GroupMessage = () => {
                 file: null,
             };
 
+
+            if (selectedFile) 
+            {
+                let data = {
+                    fileName: selectedFile.name,
+                    fileType: selectedFile.type,
+                };
+
+                setFileLoading(true);
+                let res = await uploadFiles(data).unwrap();
+
+                let { uploadUrl, key, publicUrl } = res.data;
+
+                await axios.put(uploadUrl, selectedFile, {
+                    headers: {
+                    "Content-Type":
+                        selectedFile.type || "application/octet-stream",
+                    },
+                    onUploadProgress: (progressEvent) => {
+                        if (!progressEvent.total) return;
+
+                        let percentCompleted = Math.round(
+                            (progressEvent.loaded * 100) / progressEvent.total
+                        );
+
+                        console.log(`Upload Progress: ${percentCompleted}%`);
+                    },
+                });
+                setFileLoading(false);
+
+                // Determine message type
+                let isImage = selectedFile.type.startsWith("image/");
+                let isVideo = selectedFile.type.startsWith("video/");
+
+                messageData.type = isImage || isVideo ? "media" : "document";
+
+                messageData.file = {
+                    url: publicUrl,
+                    key,
+                    fileName: selectedFile.name,
+                    mimeType: selectedFile.type,
+                    size: selectedFile.size,
+                };
+            }
+
             let socket = createSocketConnection();
-            socket.emit("sendMessage",messageData);
+            socket.emit("sendGroupMessage",messageData, (response)=>{
+                
+                if (!response.success) {
+                    toast.error(response.message || "Something went wrong");
+                    setFileLoading(false);
+                    return;
+                }
+            });
 
             setMessage("");
             setSelectedFile(null);
@@ -220,7 +286,7 @@ const GroupMessage = () => {
                                 .join(", ")
                         }
                     </h4>
-                    <h4 className="text-xs text-emerald-100/75 truncate">Online Members</h4>
+                    {/* <h4 className="text-xs text-emerald-100/75 truncate">Online Members</h4> */}
                 </div>
             </nav>
 
@@ -263,7 +329,7 @@ const GroupMessage = () => {
 
         <section className='flex-1 min-h-0 overflow-y-auto p-2 space-y-1'>
             {Object.entries(groupedMessages).map(([date, msg])=>(
-                <nav key={date}>
+                <nav key={date} >
                      <div className="flex justify-center my-2">
                         <span className="px-3 py-1 rounded-full bg-green-700 text-[10px]">
                             {date}
@@ -272,20 +338,21 @@ const GroupMessage = () => {
                     {msg?.map((m)=>{
                         let isMine = m?.senderId?._id == currentUser?._id;
                         let others = m?.senderId?.name;
-                      
+                    
                         return(
-                        <aside key={m?._id} className={`px-2 py-0.5 rounded-lg text-sm chat ${isMine? "chat-end": "chat-start"}`}>
+                        <div ref={scrollBar} key={m?._id} className={`px-2 py-0.5 rounded-lg text-sm chat ${isMine? "chat-end": "chat-start"}`}>
                             <span className="chat-header text-[10px]">{dayjs(m?.createdAt).format("HH:mm")}</span>
                             <div  
-                                className={`chat-bubble cursor-pointer select-none ${isMine? "chat-bubble-neutral": "chat-bubble-primary"}`}>
-                                {m.text}
+                                className={`chat-bubble cursor-pointer select-none ${isMine? "chat-bubble-neutral": "chat-bubble-primary"}`}
+                            >                               
+                                <GroupMessageContent message={m}/>
                             </div>
                             <div className="chat-footer opacity-50 flex items-center gap-2">                                   
                                 <span className="text-[11px]">
                                     { isMine ? "You" : others}
                                 </span>       
                             </div>
-                        </aside>
+                        </div>
                         )
                     })}
                 </nav>
@@ -410,6 +477,7 @@ const GroupMessage = () => {
 
             {/* handle send */}
             <button
+                onClick={handleSendMessage}
                 className={`rounded-full ${fileLoading ?"cursor-not-allowed": "cursor-pointer"}  bg-indigo-400 p-2 text-white shadow-md transition-colors hover:bg-indigo-600`}
             >
                 <Send size={14} />
