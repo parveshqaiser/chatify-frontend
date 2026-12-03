@@ -26,7 +26,12 @@ const GroupMessage = () => {
 
     let navigate = useNavigate();
 
-    let { data: { data: grpMessage } = [], isLoading: isGroupLoading, error: groupMessageError, refetch : refetchGrpMsg } = useFetchGroupMessageQuery(id);
+    let { data: { data: grpMessage } = [], 
+        isLoading: isGroupLoading, 
+        error: groupMessageError, 
+        refetch : refetchGrpMsg 
+    } = useFetchGroupMessageQuery(id);
+
     let { data : {data : currentUser} = {}, isLoading : isCurUserLoading} = useGetUserDetailsQuery();
     let [exitGroup, { isLoading: isExitSubmitting }] = useExitGroupMutation();
     let { data: { data: groupDetails } = [], refetch : refetchGroupDeatils } = useFetchAllGroupDetailsQuery();
@@ -40,7 +45,6 @@ const GroupMessage = () => {
     const [fileLoading, setFileLoading] = useState(false);
     const [message, setMessage] = useState("");
     const scrollBar = useRef();
-
 
     // for file upload
     const [selectedFile, setSelectedFile] = useState(null);
@@ -172,7 +176,7 @@ const GroupMessage = () => {
             if(res.success){
                 toast.success(res.message);
                 closeModal();
-                refetchGroupDeatils();
+                refetchGrpMsg();
             }
         } catch (error) {
             console.error("error ", error);
@@ -497,7 +501,7 @@ const GroupMessage = () => {
             id={id} 
             isOpen={activeModal === 'addMember'}  
             onClose={closeModal}
-            refetchGroupDeatils={refetchGrpMsg} 
+            refetchGrpMsg={refetchGrpMsg} 
         />
 
         <ExitGroupModal  
@@ -512,7 +516,7 @@ const GroupMessage = () => {
             currentUser={currentUser}  
             isOpen={activeModal === 'permission'} 
             onClose={closeModal}
-            refetchGroupDeatils ={refetchGrpMsg}
+            refetchGrpMsg ={refetchGrpMsg}
         />
 
         <ClearUserChatModal 
