@@ -1,7 +1,7 @@
 
-import { X, Users, FileText, Shield, Calendar, MessageCircle } from "lucide-react";
+import { X, Send,Mail,Download,File,Image,FileArchive,FileCode, CircleUserRound, Calendar, CircleArrowOutDownLeft} from 'lucide-react';
+import { Users, FileText, Shield,MessageCircle } from "lucide-react";
 import dayjs from "dayjs";
-
 
 const defaultMembers = [
     { id: 1, name: "Ramesh Kumar", username: "ramesh", role: "admin", isYou: false, avatar: "https://i.pravatar.cc/150?u=ramesh" },
@@ -12,22 +12,41 @@ const defaultMembers = [
     { id: 6, name: "Ravi Teja", username: "ravi_t", role: "member", isYou: false, avatar: "https://i.pravatar.cc/150?u=ravi" },
 ];
 
-let files = [
-    { id: 1, name: "profile_picture.jpg", type: "media", size: "2.4 MB", date: "2024-01-15" },
-    { id: 2, name: "resume_2024.pdf", type: "document", size: "856 KB", date: "2024-01-20" },
-    { id: 3, name: "project_notes.txt", type: "text", size: "45 KB", date: "2024-01-22" },
-    { id: 4, name: "presentation.pptx", type: "presentation", size: "4.2 MB", date: "2024-01-18" },
-    { id: 5, name: "team_photo.jpg", type: "media", size: "3.1 MB", date: "2024-01-10" },
-    { id: 6, name: "budget_2024.xlsx", type: "spreadsheet", size: "1.8 MB", date: "2024-01-05" },
-    { id: 7, name: "team_photo.jpg", type: "media", size: "3.1 MB", date: "2024-01-10" },
-    { id: 8, name: "budget_2024.xlsx", type: "spreadsheet", size: "1.8 MB", date: "2024-01-05" },
-];
+  function formatFileSize(bytes) {
+    let kb = bytes / 1024;
+    let mb = kb / 1024;
+
+    return kb <=1024 ?  Number(kb.toFixed(2)) + " KB" : Number(mb.toFixed(2)) + " MB" 
+}
+
+ const getFileIcon = (type) => {
+    switch(type) {
+        case 'media': return <Image size={20} className="text-yellow-300" />;
+        case 'document': return <FileArchive size={20} className="text-red-400" />;
+        case 'text': return <FileTextIcon size={20} className="text-white" />;
+        case 'presentation': return <FileCode size={20} className="text-orange-500" />;
+        case 'spreadsheet': return <FileArchive size={20} className="text-green-300" />;
+        default: return <File size={20} className="text-gray-700" />;
+    }
+};
 
 // add past members section 
+
 const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
 
     let membersList = grpMessage?.group?.members || defaultMembers;
     if (!isOpen) return null;
+
+    let files = grpMessage?.allMessages?.filter(item => item.type == "media" || item.type == "document").map(item =>{
+        return {
+            id : item._id,
+            date : item.createdAt,
+            url : item.file.url,
+            name : item.file.fileName,
+            type : item.type,
+            size : item.file.size,
+        }
+    });
 
     return (
     <dialog open={isOpen} className="modal modal-bottom sm:modal-middle bg-black/60 backdrop-blur-xs">
@@ -58,13 +77,13 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
                         />
                     </div>
 
-                    <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.5">
+                    <div className="flex-1 min-w-0 text-center sm:text-left space-y-1.0">
                         <h4 className="text-base font-bold text-gray-900 dark:text-white truncate">
                             {grpMessage?.group?.groupName || "Project Vanguard"}
                         </h4>
 
                         <p className="text-xs text-gray-600 dark:text-gray-300 leading-relaxed">
-                            {grpMessage?.group?.description || "Official coordination channel for releases, project notes, and cross-team discussions."}
+                            {grpMessage?.group?.description || ""}
                         </p>
 
                         <div className="pt-0 flex flex-wrap items-center justify-center sm:justify-start gap-2 text-xs text-gray-500 dark:text-gray-400">
@@ -85,7 +104,7 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
                     </div>
                 </aside>
 
-                <aside className="space-y-2.5">
+                <aside className="space-y-1.5">
                     <div className="flex items-center justify-between">
                         <h5 className="text-xs font-bold tracking-wider uppercase text-gray-500 dark:text-gray-400 flex items-center gap-2">
                             <Users size={15} className="text-indigo-500" />
@@ -154,7 +173,7 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
                         </h5>
                     </div>
 
-                    <div className="max-h-64 overflow-y-auto pr-2 custom-scrollbar-files">
+                    <nav className="max-h-64 overflow-y-auto pr-2 custom-scrollbar-files">
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             {files.map((file) => (
                                 <div 
@@ -162,24 +181,33 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
                                     className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700/50 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors group"
                                 >
                                     <div className="shrink-0 w-10 h-10 rounded-lg bg-white dark:bg-gray-600 flex items-center justify-center shadow-sm">
-                                        <FileText size={18} className="text-indigo-500" />
+                                       {getFileIcon(file.type)}
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
                                             {file.name} 
                                         </p>
-                                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
-                                            <span>{file.size}</span>
+                                        <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">                                        
+                                            <span>{formatFileSize(file?.size)}</span>
                                             <span className="w-1 h-1 rounded-full bg-gray-300 dark:bg-gray-500"></span>
-                                            <span>{file.date}</span>
+                                            <span>{dayjs(file?.date).format("DD-MM-YYYY") || "NA"}</span>
                                         </div>
                                     </div>
                                     <button className="opacity-0 group-hover:opacity-100 transition-opacity p-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-600 cursor-pointer">
+                                        <Download size={16} className="text-gray-500 dark:text-gray-400" onClick={() => window.open(file.url, "_blank")} />
                                     </button>
                                 </div>
                             ))}
                         </div>
-                    </div>
+                    </nav>
+                </aside>
+
+                <aside>
+                    <h5 className="text-xs font-bold tracking-wider uppercase text-gray-500 dark:text-gray-400 flex items-center gap-2">
+                        <CircleArrowOutDownLeft size={15} className="text-indigo-500" />
+                        Past Members                        
+                    </h5>   
+                    {/* <span className='text-xs'>Abhishek , left group on 2/12.2026</span> */}
                 </aside>
 
             </section>
