@@ -31,17 +31,19 @@ pending :
 
     
     group msg
-        create group page                                          
+        create group page                                        done
       
-        chat group page  or  group message page (using params)    (chat header ui modify pending)
-        show group info model UI
-        add members mmodal UI
-        clear chat modal                                        pending
-        exit group modal                                        done ,(int pending)
+        chat group page  or  group message page (using params)   done
+        show group info model UI                                 done
+        add members mmodal UI                                    done
+        clear chat modal                                        done (only current user)
+        exit group modal                                        done
         permissions modal                                       done
 
         remove member                                           done
         add past members section in group info                  pending
+        display members those who are online in group           pending
+        edit/delete mesage in group                             pedning
 
 check notes :
     online users,

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from "react";
-import { X, ShieldCheck,Search, Users, CircleX } from "lucide-react";
+import { X, ShieldCheck, Users, CircleX } from "lucide-react";
 import toast from "react-hot-toast";
 import { useRemoveMemberMutation, useRolePermissionMutation } from "../redux/api";
 
@@ -8,7 +8,7 @@ const GroupPermission = ({
     currentUser,
     isOpen = false,
     onClose,
-    refetchGroupDeatils
+    refetchGrpMsg
 }) => {
 
     let [rolePermission] = useRolePermissionMutation();
@@ -70,7 +70,7 @@ const GroupPermission = ({
             if(res.success){
                 toast.success(res.message);
                 onClose();
-                refetchGroupDeatils();
+                refetchGrpMsg();
             }
         } catch (error) {
             toast.error(error?.data?.message || "Some issue is giving permission");
@@ -84,7 +84,7 @@ const GroupPermission = ({
             if(res.success){
                 toast.success(res.message);
                 onClose();
-                refetchGroupDeatils();
+                refetchGrpMsg();
             }
         } catch (error) {
             toast.error(error?.data?.message || "Some issue is giving permission");

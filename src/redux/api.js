@@ -229,6 +229,8 @@ export const api = createApi({
                 url: `/v1/group/${id}/edit`,
                 body: data
             }),
+
+            invalidatesTags: (result, error, { id }) => ['Group',{ type: 'GroupMessage', id }],
         }),
 
         deleteGroup : builder.mutation({
@@ -249,7 +251,9 @@ export const api = createApi({
 
         fetchGroupMessage : builder.query({
             query: (id) => `/v1/group/${id}/message`,
-            providesTags: ['Group'],
+            providesTags: (result, error, id) => [
+                { type: 'GroupMessage', id },
+            ],
         }),
 
         exitGroup : builder.mutation({
