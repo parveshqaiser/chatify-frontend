@@ -1,5 +1,5 @@
 
-import { FileText, HomeIcon, Images, Info, Paperclip, Send, Smile } from 'lucide-react';
+import { FileText, HomeIcon, Images, Info, Paperclip, Send, Smile, Trash2 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import EmojiPicker from 'emoji-picker-react';
@@ -8,7 +8,7 @@ import AddMembersModal from './AddMembersModal.jsx';
 import GroupViewModal from './GroupViewModal.jsx';
 import ExitGroupModal from './ExitGroupModal.jsx';
 import { Link } from 'react-router-dom';
-import { useClearUserConversationMutation, useExitGroupMutation, useFetchAllGroupDetailsQuery, useFetchGroupMessageQuery, useGetUserDetailsQuery, useUploadPresignedUrlMutation } from '../redux/api.js';
+import { useClearUserConversationMutation, useDeleteGroupMessageMutation, useExitGroupMutation, useFetchAllGroupDetailsQuery, useFetchGroupMessageQuery, useGetUserDetailsQuery, useUploadPresignedUrlMutation } from '../redux/api.js';
 import { LoadingMessage } from './Spinner.jsx';
 import dayjs from 'dayjs';
 import toast from 'react-hot-toast';
@@ -37,6 +37,7 @@ const GroupMessage = () => {
     let { data: { data: groupDetails } = [], refetch : refetchGroupDeatils } = useFetchAllGroupDetailsQuery();
     let [clearMessages] = useClearUserConversationMutation();
     let [uploadFiles] = useUploadPresignedUrlMutation();
+    let [deleteGroupMessage] = useDeleteGroupMessageMutation()
 
     const [moreInfo, setMoreInfo] = useState(false);  // more info button in header
     const [fileIcons, setFileIcons] = useState(false);  // icons in send message
@@ -45,6 +46,7 @@ const GroupMessage = () => {
     const [fileLoading, setFileLoading] = useState(false);
     const [message, setMessage] = useState("");
     const scrollBar = useRef();
+    const [isDoubleClicked, setIsDoubleClicked] = useState(false); 
 
     // for file upload
     const [selectedFile, setSelectedFile] = useState(null);
@@ -260,6 +262,20 @@ const GroupMessage = () => {
             setFileLoading(false)
         }
     }
+
+    const handleDeleteGroupMessage = async(mid,gid)=>{
+        try {
+            let res =  await deleteGroupMessage({id:gid, messageId:mid}).unwrap();
+            if(res.success){
+                toast.success(res.message);
+                refetchGrpMsg();
+            }
+        } catch (error) {
+            // console.error("error ", error);
+            toast.error(error?.message || "Some Error in Deleting Message");
+        }
+    }
+
     return (
     <>
     <main className="max-w-4xl w-full mx-auto h-[calc(100dvh-1rem)] flex flex-col backdrop-blur-sm my-2">
@@ -283,11 +299,9 @@ const GroupMessage = () => {
                         &nbsp; {grpMessage?.group?.description}
                     </h4>
                     <h4 className="text-xs text-emerald-100/75 truncate">
-                        {grpMessage?.group?.members?.length} Members - {
-                            grpMessage?.group?.members
-                                ?.map(mem => mem?.userId?.name)
-                                .filter(Boolean)
-                                .join(", ")
+                        {grpMessage?.group?.members?.length}&nbsp;
+                        <span className='font-bold'>Members : </span>{grpMessage?.group?.members
+                            ?.map(mem => mem?.userId?.name).filter(Boolean).join(", ")
                         }
                     </h4>
                     {/* <h4 className="text-xs text-emerald-100/75 truncate">Online Members</h4> */}
@@ -347,14 +361,19 @@ const GroupMessage = () => {
                         <div ref={scrollBar} key={m?._id} className={`px-2 py-0.5 rounded-lg text-sm chat ${isMine? "chat-end": "chat-start"}`}>
                             <span className="chat-header text-[10px]">{dayjs(m?.createdAt).format("HH:mm")}</span>
                             <div  
-                                className={`chat-bubble cursor-pointer select-none ${isMine? "chat-bubble-neutral": "chat-bubble-primary"}`}
+                                className={`chat-bubble select-none ${isMine? "chat-bubble-neutral": "chat-bubble-primary"}`}
                             >                               
                                 <GroupMessageContent message={m}/>
                             </div>
                             <div className="chat-footer opacity-50 flex items-center gap-2">                                   
                                 <span className="text-[11px]">
                                     { isMine ? "You" : others}
-                                </span>       
+                                </span>  
+                                {isMine && <Trash2
+                                    size={16}
+                                    className="cursor-pointer text-red-600 hover:animate-bounce"
+                                    onClick={() => handleDeleteGroupMessage(m._id,m.groupId)}
+                                /> }    
                             </div>
                         </div>
                         )

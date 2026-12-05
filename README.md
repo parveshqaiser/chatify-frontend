@@ -44,6 +44,8 @@ pending :
         add past members section in group info                  pending
         display members those who are online in group           pending
         edit/delete mesage in group                             pedning
+        past member                                             pending
+        statistics in proile page                               pending
 
 check notes :
     online users,
