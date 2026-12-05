@@ -284,7 +284,15 @@ export const api = createApi({
                 method: "DELETE",
                 url: `/v1/group/${id}/delete-msg`,
             })
-        }) 
+        }),
+
+        // group message
+        deleteGroupMessage : builder.mutation({
+            query : ({id,messageId})=>({
+                method: "DELETE",
+                url: `/v1/group/${id}/message/${messageId}`,
+            })
+        })
 
     })
 });
@@ -314,7 +322,8 @@ export const {
     useExitGroupMutation,
     useRolePermissionMutation,
     useRemoveMemberMutation,
-    useClearUserConversationMutation
+    useClearUserConversationMutation,
+    useDeleteGroupMessageMutation
 } = api;
 
 
