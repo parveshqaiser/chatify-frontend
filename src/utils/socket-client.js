@@ -13,7 +13,11 @@ let socket = null;
 
 export let createSocketConnection = () => {
     if (!socket) {
-        socket = io(SOCKET_URL);
+        socket = io(SOCKET_URL,{
+            auth : {
+                token : localStorage.getItem("token")
+            }
+        });
     }
     return socket;
 };

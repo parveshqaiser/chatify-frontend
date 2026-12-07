@@ -1,5 +1,5 @@
 
-import { FileText, HomeIcon, Images, Info, Paperclip, Send, Smile, Trash2 } from 'lucide-react';
+import { FileText, HomeIcon, Images, Info, Paperclip, Pencil, Send, Smile, Trash2 } from 'lucide-react';
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import EmojiPicker from 'emoji-picker-react';
@@ -46,7 +46,9 @@ const GroupMessage = () => {
     const [fileLoading, setFileLoading] = useState(false);
     const [message, setMessage] = useState("");
     const scrollBar = useRef();
-    const [isDoubleClicked, setIsDoubleClicked] = useState(false); 
+    // const [isDoubleClicked, setIsDoubleClicked] = useState(false); 
+    const [textEdited, setTextEdited] = useState(false);  // using for adding or editing text
+    const [editMessageId, setEditMessageId] = useState(null);
 
     // for file upload
     const [selectedFile, setSelectedFile] = useState(null);
@@ -192,12 +194,13 @@ const GroupMessage = () => {
 
             let messageData = {
                 groupId : id,
-                senderId : currentUser?._id,
+                // senderId : currentUser?._id,
                 type : "text",
                 text: message?.trim() || null,
                 file: null,
+                messageId : editMessageId,
+                isEdit : textEdited
             };
-
 
             if (selectedFile) 
             {
@@ -255,11 +258,13 @@ const GroupMessage = () => {
 
             setMessage("");
             setSelectedFile(null);
+            setEditMessageId(null);
+            setTextEdited(false);
 
         } catch (error) {
             console.log("some error", error);
             toast.error(error.message || "Some error in uploading");
-            setFileLoading(false)
+            setFileLoading(false);
         }
     }
 
@@ -275,6 +280,8 @@ const GroupMessage = () => {
             toast.error(error?.message || "Some Error in Deleting Message");
         }
     }
+
+    console.log("** ",editMessageId);
 
     return (
     <>
@@ -356,6 +363,7 @@ const GroupMessage = () => {
                     {msg?.map((m)=>{
                         let isMine = m?.senderId?._id == currentUser?._id;
                         let others = m?.senderId?.name;
+                        let onlyTextCanBeEdited = m.type === "text";
                     
                         return(
                         <div ref={scrollBar} key={m?._id} className={`px-2 py-0.5 rounded-lg text-sm chat ${isMine? "chat-end": "chat-start"}`}>
@@ -369,6 +377,11 @@ const GroupMessage = () => {
                                 <span className="text-[11px]">
                                     { isMine ? "You" : others}
                                 </span>  
+                                {onlyTextCanBeEdited && <Pencil
+                                    size={16}
+                                    className="cursor-pointer text-warning"
+                                    onClick={() => {setMessage(m.text), setTextEdited(true), setEditMessageId(m._id)}}
+                                />}
                                 {isMine && <Trash2
                                     size={16}
                                     className="cursor-pointer text-red-600 hover:animate-bounce"
@@ -473,7 +486,17 @@ const GroupMessage = () => {
                 <input
                     type="text"
                     value={message}
-                    onChange={(e)=> setMessage(e.target.value)}
+                    // onChange={(e)=> setMessage(e.target.value)}
+                    onChange={(e)=>{
+                        let val = e.target.value;
+                        if(val){
+                            setMessage(val);
+                        }else{
+                            setMessage("");
+                            setEditMessageId(null);
+                            setTextEdited(false);
+                        }
+                    }}
                     placeholder="Type a message..."
                     className="flex-1 bg-transparent px-1 py-2.5 text-sm text-gray-800 outline-none placeholder:text-orange-400 dark:text-gray-200"
                 />         
