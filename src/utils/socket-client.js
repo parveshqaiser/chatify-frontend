@@ -12,12 +12,23 @@ export const socketConnection = ()=>{
 let socket = null;
 
 export let createSocketConnection = () => {
+    
+    let token = localStorage.getItem("token");
     if (!socket) {
-        socket = io(SOCKET_URL,{
-            auth : {
-                token : localStorage.getItem("token")
+
+        socket = io(SOCKET_URL, {
+            auth: {
+                token
             }
         });
+        socket.connect();
+
+    } else {
+        socket.auth = { token };
+
+        if (!socket.connected) {
+            socket.connect();
+        }
     }
     return socket;
 };

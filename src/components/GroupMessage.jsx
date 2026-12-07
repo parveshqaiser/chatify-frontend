@@ -377,7 +377,7 @@ const GroupMessage = () => {
                                 <span className="text-[11px]">
                                     { isMine ? "You" : others}
                                 </span>  
-                                {onlyTextCanBeEdited && <Pencil
+                                {onlyTextCanBeEdited && isMine && <Pencil
                                     size={16}
                                     className="cursor-pointer text-warning"
                                     onClick={() => {setMessage(m.text), setTextEdited(true), setEditMessageId(m._id)}}
