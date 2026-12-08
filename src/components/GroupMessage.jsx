@@ -169,7 +169,6 @@ const GroupMessage = () => {
                 },1200);               
             }
         } catch (error) {
-            console.error("error ", error);
             toast.error(error?.message || "Some Error in Exiting Group");
         }
     }
@@ -183,7 +182,6 @@ const GroupMessage = () => {
                 refetchGrpMsg();
             }
         } catch (error) {
-            console.error("error ", error);
             toast.error(error?.message || "Some Error in Clearing Messages");
         }
     }
@@ -262,7 +260,6 @@ const GroupMessage = () => {
             setTextEdited(false);
 
         } catch (error) {
-            console.log("some error", error);
             toast.error(error.message || "Some error in uploading");
             setFileLoading(false);
         }
@@ -280,8 +277,6 @@ const GroupMessage = () => {
             toast.error(error?.message || "Some Error in Deleting Message");
         }
     }
-
-    console.log("** ",editMessageId);
 
     return (
     <>
@@ -363,8 +358,7 @@ const GroupMessage = () => {
                     {msg?.map((m)=>{
                         let isMine = m?.senderId?._id == currentUser?._id;
                         let others = m?.senderId?.name;
-                        let onlyTextCanBeEdited = m.type === "text";
-                    
+                        let onlyTextCanBeEdited = m.type === "text";                    
                         return(
                         <div ref={scrollBar} key={m?._id} className={`px-2 py-0.5 rounded-lg text-sm chat ${isMine? "chat-end": "chat-start"}`}>
                             <span className="chat-header text-[10px]">{dayjs(m?.createdAt).format("HH:mm")}</span>
