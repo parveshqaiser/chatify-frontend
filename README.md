@@ -6,14 +6,14 @@ pending :
     scrollview of chat smooths,     done
     load 20 messages at once,       issues exist
     chat bubble UI,                 done
-    message seen or not,
-    use of double tick ,
+    message seen or not,            pending
+    use of double tick ,            pending
     logout modularity ,             done
     group by date,                  done
     try mongodb grouping            
     message typing                  done
     last seen in sidebar            done
-    delete account
+    delete account                  pending
 
     v2
 
@@ -43,7 +43,7 @@ pending :
         remove member                                           done
         add past members section in group info                  pending
         display members those who are online in group           pending
-        edit/delete mesage in group                             pedning
+        edit/delete mesage in group                             done
         past member                                             pending
         statistics in proile page                               pending
 
