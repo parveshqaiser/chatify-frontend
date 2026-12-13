@@ -177,6 +177,16 @@ export const api = createApi({
             }),
         }),
 
+        // auth pofile
+        getUserGroups : builder.query({
+            query: () => '/v1/auth/user-groups',
+            providesTags: ['User'],
+        }),
+        getUserFileStorage : builder.query({
+            query: () => '/v1/auth/user-storage',
+            providesTags: ['User'],
+        }),
+
         // chats v1
         getAllMessages : builder.query({
             query: (targetUserId) => `/v1/chat/${targetUserId}`,
@@ -286,7 +296,6 @@ export const api = createApi({
             })
         }),
 
-        // group message
         deleteGroupMessage : builder.mutation({
             query : ({id,messageId})=>({
                 method: "DELETE",
@@ -323,7 +332,9 @@ export const {
     useRolePermissionMutation,
     useRemoveMemberMutation,
     useClearUserConversationMutation,
-    useDeleteGroupMessageMutation
+    useDeleteGroupMessageMutation,
+    useGetUserGroupsQuery,
+    useGetUserFileStorageQuery
 } = api;
 
 
