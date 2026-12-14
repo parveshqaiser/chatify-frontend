@@ -45,7 +45,7 @@ pending :
         display members those who are online in group           pending
         edit/delete mesage in group                             done
         past member                                             pending
-        statistics in proile page                               pending
+        statistics in proile page                               done (unqiue people, message sent)
 
 check notes :
     online users,

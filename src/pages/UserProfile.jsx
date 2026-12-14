@@ -9,7 +9,15 @@ import {User,Mail,Pencil,Camera,Lock,Image,FileText,Video,HardDrive,Users,
 } from "lucide-react";
 
 import { groups, blockedUsers, platforms } from '../utils/constants';
-import {useAddSocialLinksMutation, useChangeAvatarMutation, useGetUserDetailsQuery, useRemoveSocialLinksMutation, useUpdatePasswordMutation, useUpdateProfileMutation } from '../redux/api.js';
+import {
+	useAddSocialLinksMutation, 
+	useChangeAvatarMutation, 
+	useGetUserDetailsQuery, 
+	useGetUserProfileStatisticsQuery, 
+	useGetUserGroupsQuery, 
+	useRemoveSocialLinksMutation, 
+	useUpdatePasswordMutation, 
+	useUpdateProfileMutation } from '../redux/api.js';
 import toast from 'react-hot-toast';
 import { LoadingMessage } from '../components/Spinner.jsx';
 import dayjs from 'dayjs';
@@ -21,6 +29,8 @@ import "../profile.css";
 const UserProfile = () => {
 
 	let { data: { data: userData } = {}, isLoading , isError,refetch} = useGetUserDetailsQuery();
+	let {data : {data : userGroupData} ={}, isLoading : grpLoading} = useGetUserGroupsQuery();
+	let {data : {data : userProfileStats} ={}, isLoading : statsLoading} = useGetUserProfileStatisticsQuery();
 
 	let [updateProfle] = useUpdateProfileMutation();
 	let [updatePassword] = useUpdatePasswordMutation();
@@ -65,7 +75,7 @@ const UserProfile = () => {
 		}
 	},[userData]);
 
-	if(isLoading){
+	if(isLoading || grpLoading || statsLoading){
 		return(
 			<LoadingMessage />
 		)
@@ -184,7 +194,6 @@ const UserProfile = () => {
 				await refetch();
 			}
 		} catch (error) {
-			console.log(error);
 			toast.error(error?.data?.message || error?.message || "Failed to update profile");
 		}	
 	}
@@ -605,34 +614,33 @@ const UserProfile = () => {
 									<span className="flex items-center gap-2">
 										<Image size={18} /> Images
 									</span>
-
-									<span className="font-semibold">58</span>
+									<span className="font-semibold">{(userProfileStats?.storage?.images?.bytes/1024).toFixed(2)} kB</span>
 								</div>
 
 								<div className="flex justify-between">
 									<span className="flex items-center gap-2">
 									<Video size={18} /> Videos
 									</span>
-
-									<span className="font-semibold">12</span>
+									<span className="font-semibold">{(userProfileStats?.storage?.videos?.bytes/1024).toFixed(2)} kB</span>									
 								</div>
 
 								<div className="flex justify-between">
 									<span className="flex items-center gap-2">
 										<FileText size={18} /> Documents
 									</span>
-
-									<span className="font-semibold">26</span>
+									<span className="font-semibold">{(userProfileStats?.storage?.documents?.bytes/1024).toFixed(2)} kB</span>									
 								</div>
 
+								{/* progress bar in MB */}
 								<progress
 									className="progress progress-primary w-full"
-									value="62"
+									value={userProfileStats?.storage?.totalBytes/1024/1024}
 									max="100"
 								></progress>
 
 								<p className="text-sm text-base-content/70">
-									1.8 GB of 5 GB used
+									{/* 1.8 GB of 5 GB used */}
+									{(userProfileStats?.storage?.totalBytes/1024/1024).toFixed(2)} MB of 100 MB used
 								</p>
 							</div>
 						</div>
@@ -647,27 +655,29 @@ const UserProfile = () => {
 								</h2>
 
 								<div className="badge badge-primary">
-									{groups.length} total
+									{userGroupData?.length} total
 								</div>
 							</div>
 
 							<ul className="space-y-1">
-								{groups.map((g) => (
+								{userGroupData?.map((g) => (
 									<li
-										key={g.name}
+										key={g._id}
 										className="flex items-center justify-between rounded-lg px-0 py-3 hover:bg-base-200 transition-colors"
 									>
 										<div className="flex items-center gap-3">
 											<span className="text-sm font-medium">
-												{g.name}
+												{g.groupName}
 											</span>
 										</div>
 
-										{g.creator ? (
+										{g.createdBy == userData._id ? (
+											<blockquote>
 											<div className="badge badge-info">
-												<Crown className="w-3 h-3" />
-												Creator
+												<Crown className="w-3 h-3 text-warning" /> Creator
 											</div>
+											{/* <span className='block text-xs'> : 12/01/2022</span> */}
+											</blockquote>											
 										) : (
 											<div className="badge badge-success">
 												Member
@@ -828,24 +838,21 @@ const UserProfile = () => {
 
 							<div className="stats stats-vertical lg:stats-horizontal shadow">
 								<div className="stat">
-									<div className="stat-figure text-primary">
-										<MessageCircle />
-									</div>
-
+									<div className="stat-figure text-primary"><MessageCircle /></div>
 									<div className="stat-title">Chats</div>
-									<div className="stat-value">24</div>
+									<div className="stat-value">{userProfileStats?.messages?.individual + userProfileStats?.messages?.group}</div>
 								</div>
 
-								<div className="stat">
+								{/* <div className="stat">
 									<div className="stat-figure text-secondary"><Send /></div>
 									<div className="stat-title">Messages</div>
 									<div className="stat-value">3.4K</div>
-								</div>
+								</div> */}
 
 								<div className="stat">
 									<div className="stat-figure text-accent"><Users /></div>
 									<div className="stat-title">Contacts</div>
-									<div className="stat-value">91</div>
+									<div className="stat-value">{userProfileStats?.messages?.uniquePeople}</div>
 								</div>
 							</div>
 						</div>
