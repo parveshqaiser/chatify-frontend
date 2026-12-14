@@ -182,9 +182,9 @@ export const api = createApi({
             query: () => '/v1/auth/user-groups',
             providesTags: ['User'],
         }),
-        getUserFileStorage : builder.query({
-            query: () => '/v1/auth/user-storage',
-            providesTags: ['User'],
+        getUserProfileStatistics : builder.query({
+            query : ()=> `/v1/auth/user-profile-statistics`,
+            providesTags : ['User']
         }),
 
         // chats v1
@@ -334,7 +334,7 @@ export const {
     useClearUserConversationMutation,
     useDeleteGroupMessageMutation,
     useGetUserGroupsQuery,
-    useGetUserFileStorageQuery
+    useGetUserProfileStatisticsQuery
 } = api;
 
 
