@@ -129,7 +129,6 @@ const GroupPermission = ({
                 members?.map((member, index) => {
                     let isYou = member?.userId?._id == currentUser?._id;   
                     let isAdmin = member?.role == "admin";
-
                     return (
                     <div
                         key={member._id}
@@ -175,7 +174,7 @@ const GroupPermission = ({
                             {!isYou &&
                             <button
                                 title={`Remove ${member?.userId?.name} from group`}                                   
-                                onClick={() => handleMemberRemove(member?.userId?._id)}                                   
+                                onClick={() => handleMemberRemove(member?.userId?._id, )}                                   
                                 className="p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-950/50 rounded-lg transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:bg-transparent disabled:hover:text-gray-400"
                             >
                                 <CircleX size={16} />
