@@ -11,7 +11,6 @@ function EmailVerificatipnPage()
 {
 
    let email = useSelector(store => store?.email?.email);
-   console.log(email);
 
     useEffect(()=>{
         toast.custom((t) => (

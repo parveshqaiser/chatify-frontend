@@ -3,7 +3,8 @@ import { FileText, HomeIcon, Images, Info, Paperclip, Pencil, Send, Smile, Trash
 import React, { useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom';
 import EmojiPicker from 'emoji-picker-react';
-import bgImage from "../assets/grp-chat-bg.jpg";
+// import bgImage from "../assets/grp-chat-bg.jpg";
+ import bgImage from "../assets/grp-chat.jpg";
 import AddMembersModal from './AddMembersModal.jsx';
 import GroupViewModal from './GroupViewModal.jsx';
 import ExitGroupModal from './ExitGroupModal.jsx';

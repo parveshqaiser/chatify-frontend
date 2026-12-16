@@ -29,6 +29,7 @@ pending :
     added profile picture uploader                              done
     view modal (all shared files)                               issue exist
 
+
     
     group msg
         create group page                                        done
@@ -45,7 +46,12 @@ pending :
         display members those who are online in group           pending
         edit/delete mesage in group                             done
         past member                                             pending
-        statistics in proile page                               done (unqiue people, message sent)
+        stats in proile page                                    done (unqiue people, message sent)
+
+        some imp optimization techs
+            use socket for all
+            display past members is imp 
+
 
 check notes :
     online users,

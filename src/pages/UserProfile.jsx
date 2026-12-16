@@ -8,7 +8,7 @@ import {User,Mail,Pencil,Camera,Lock,Image,FileText,Video,HardDrive,Users,
 	Link2Icon,
 } from "lucide-react";
 
-import { groups, blockedUsers, platforms } from '../utils/constants';
+import {blockedUsers, platforms } from '../utils/constants';
 import {
 	useAddSocialLinksMutation, 
 	useChangeAvatarMutation, 
@@ -560,7 +560,7 @@ const UserProfile = () => {
 									{platforms.map((p, idx) => {
 										let isSelected = socialLinks.some((s, idx)=> idx !== index && s.handle == p.value);
 										return(
-											<option disabled={isSelected} value={p.value}>
+											<option disabled={isSelected} value={p.value} key={idx}>
 												{p.label}
 											</option>
 										)		

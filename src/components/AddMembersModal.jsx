@@ -85,7 +85,6 @@ const AddMembersModal = ({
                 refetchGrpMsg?.();
             }
         } catch (error) {
-            console.error("error ", error);
             toast.error(error?.data?.message || "Failed to Add Member in Group");
         }
     };
