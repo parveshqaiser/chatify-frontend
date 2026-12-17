@@ -18,12 +18,16 @@ import ClearUserChatModal from './ClearUserChatModal.jsx';
 import { createSocketConnection } from '../utils/socket-client.js';
 import axios from 'axios';
 import GroupMessageContent from './GroupMessageContent.jsx';
+import useLogout from '../hooks/useLogout.js';
+
 
 
 const GroupMessage = () => {
 
     let {id} = useParams();
     let menuRef = useRef();
+
+    let logoutHandler = useLogout(); 
 
     let navigate = useNavigate();
 
@@ -341,6 +345,9 @@ const GroupMessage = () => {
                         </li>
                         <li>
                         <button onClick={() => setActiveModal('permission')} className="text-[12px]">Permission</button>
+                        </li>
+                        <li>
+                        <button onClick={logoutHandler} className="text-[12px]">Logout</button>
                         </li>
                     </ul>
                     )}

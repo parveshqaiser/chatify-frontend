@@ -42,10 +42,9 @@ pending :
         permissions modal                                       done
 
         remove member                                           done
-        add past members section in group info                  pending
+        add past members section in group info                  done
         display members those who are online in group           pending
         edit/delete mesage in group                             done
-        past member                                             pending
         stats in proile page                                    done (unqiue people, message sent)
 
         some imp optimization techs
