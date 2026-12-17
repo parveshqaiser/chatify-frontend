@@ -48,6 +48,8 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
         }
     });
 
+    let pastMembers = grpMessage?.group?.pastMembers || [];
+
     return (
     <dialog open={isOpen} className="modal modal-bottom sm:modal-middle bg-black/60 backdrop-blur-xs">
         <main className="modal-box max-w-2xl p-0 overflow-hidden bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-2xl rounded-2xl flex flex-col max-h-[90vh]">
@@ -207,7 +209,32 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
                         <CircleArrowOutDownLeft size={15} className="text-indigo-500" />
                         Past Members                        
                     </h5>   
-                    {/* <span className='text-xs'>Abhishek , left group on 2/12.2026</span> */}
+
+                    {pastMembers && pastMembers.map(item=>{
+                        let avatar = item?.userId?.avatar?.url;
+                        let name = item?.userId?.name ||  "Unknown";
+                        let leftRemoved = item.exitType == "left" ? "Left" : "Removed ";
+                        let leftTime = dayjs(item.leftAt).format("DD MMM YYYY HH:mm")
+
+                        return(
+                        <div className="flex items-center gap-3 min-w-0 p-2">
+                            <img
+                                src={avatar}
+                                alt={name}
+                                className="w-9 h-9 rounded-full object-cover border border-gray-200 dark:border-gray-600 shrink-0"
+                            />
+                            <div className="min-w-0">      
+                                <p className="text-xs font-light text-gray-800 dark:text-gray-200 truncate flex items-center gap-1.5">
+                                {name}                                                  
+                                </p>                                                       
+                                <p className="text-[10px] text-gray-400 dark:text-gray-500 truncate">
+                                {leftRemoved} {leftTime}
+                                </p>
+                            
+                            </div>
+                        </div>
+                        )
+                    })}                  
                 </aside>
 
             </section>
