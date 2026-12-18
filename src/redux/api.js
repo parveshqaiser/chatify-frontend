@@ -301,6 +301,13 @@ export const api = createApi({
                 method: "DELETE",
                 url: `/v1/group/${id}/message/${messageId}`,
             })
+        }),
+
+        deleteUserAccount : builder.mutation({
+            query : ()=>({
+                method: "DELETE",
+                url: `/v1/auth/del-account`,
+            })
         })
 
     })
@@ -334,7 +341,8 @@ export const {
     useClearUserConversationMutation,
     useDeleteGroupMessageMutation,
     useGetUserGroupsQuery,
-    useGetUserProfileStatisticsQuery
+    useGetUserProfileStatisticsQuery,
+    useDeleteUserAccountMutation
 } = api;
 
 

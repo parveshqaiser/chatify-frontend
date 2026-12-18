@@ -17,7 +17,8 @@ import {
 	useGetUserGroupsQuery, 
 	useRemoveSocialLinksMutation, 
 	useUpdatePasswordMutation, 
-	useUpdateProfileMutation } from '../redux/api.js';
+	useUpdateProfileMutation, 
+	useDeleteUserAccountMutation} from '../redux/api.js';
 import toast from 'react-hot-toast';
 import { LoadingMessage } from '../components/Spinner.jsx';
 import dayjs from 'dayjs';
@@ -38,6 +39,7 @@ const UserProfile = () => {
 	let [addSocials] = useAddSocialLinksMutation();
 	let [removeSocials] = useRemoveSocialLinksMutation();
 	let logoutHandler = useLogout();
+	let [deleteAccount] = useDeleteUserAccountMutation();
 
 	let [name, setName] = useState("");
 	let [bio, setBio] = useState("");
@@ -346,6 +348,63 @@ const UserProfile = () => {
 			toast.error(error?.data?.message || "Failed to Remove Social Links");
 		}
 	}
+
+	const handleDeletePopUp = () => {
+		toast.custom((t) => (
+			<div className={`${t.visible ? "animate-custom-enter" : "animate-custom-leave"} w-full max-w-md rounded-xl bg-white shadow-xl ring-1 ring-black/5`}>
+				<div className="p-3">
+					<h3 className="text-lg font-semibold text-gray-900">
+						Delete Account?
+					</h3>
+
+					<p className="mt-2 text-sm text-gray-500">
+						Are you sure you want to delete your account?
+						This action cannot be undone.
+					</p>
+
+					<div className="mt-5 flex justify-end gap-3">
+						<button
+							onClick={() => toast.dismiss(t.id)}
+							className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-100"
+						>
+							Cancel
+						</button>
+
+						<button
+							onClick={() => {
+								toast.dismiss(t.id);
+							  	handleDeleteAccount();
+							}}
+							className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700"
+						>
+							Yes, Delete
+						</button>
+					</div>
+				</div>
+			</div>
+	), {
+		duration: Infinity,
+		position: "top-center",
+	});
+	};
+
+	const handleDeleteAccount = async()=>{
+		try {
+			let res = await deleteAccount().unwrap();
+			if(res.success){
+				toast.success(res.message);
+				logoutHandler();
+				// localStorage.removeItem("token");	
+				// navigate("/login")		
+				// setTimeout(()=>{
+				// 	dispatch(api.util.resetApiState());
+				// },1200)
+			}
+		} catch (error) {
+			toast.error(error?.data?.message || "Some Error Occured");
+		}
+	};
+	
 
 	return (
 	<main className="min-h-screen bg-base-200 p-4 md:p-8">
@@ -859,7 +918,7 @@ const UserProfile = () => {
 					</aside>
 
 					{/* Blocked users */}
-					<section className="card bg-base-100 shadow-lg">
+					{/* <section className="card bg-base-100 shadow-lg">
 						<aside className="card-body p-5">
 							<div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-3">
 								<h2 className="card-title text-lg">
@@ -892,7 +951,28 @@ const UserProfile = () => {
 								))}
 							</ul>
 						</aside>
+					</section> */}
+					
+					<section className="shadow-lg">
+						<h2 className="text-lg font-semibold text-red-600">
+							Delete Account
+						</h2>
+
+						<div className="my-4 border-t border-gray-500"></div>
+
+						<p className="mb-5 text-sm leading-relaxed text-gray-200">
+							Once you delete your account, there is no going back.
+							Please be certain.
+						</p>
+
+						<button
+							onClick={handleDeletePopUp}
+							className="rounded-lg border border-red-500  px-5 py-2 text-sm font-medium text-red-600 transition-all duration-200 hover:bg-red-600 hover:text-white focus:outline-none focus:ring-2 focus:ring-red-400 focus:ring-offset-2 active:scale-95"
+						>
+							Delete Account
+						</button>
 					</section>
+
 				</div>
 			</section>
 		</div>

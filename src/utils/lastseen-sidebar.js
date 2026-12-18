@@ -32,6 +32,6 @@ let lastSeenFormat = (lastLogin)=>{
     }
 
     return "A long ago";
-   }
+}
 
 export default lastSeenFormat;
