@@ -13,7 +13,7 @@ pending :
     try mongodb grouping            
     message typing                  done
     last seen in sidebar            done
-    delete account                  pending
+    delete account                  done
 
     v2
 
