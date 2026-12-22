@@ -207,7 +207,7 @@ const GroupViewModal = ({grpMessage,currentUser, isOpen, onClose }) => {
                 <aside>
                     <h5 className="text-xs font-bold tracking-wider uppercase text-gray-500 dark:text-gray-400 flex items-center gap-2">
                         <CircleArrowOutDownLeft size={15} className="text-indigo-500" />
-                        Past Members                        
+                        Past Members ({pastMembers.length || 0})                        
                     </h5>   
 
                     {pastMembers && pastMembers.map(item=>{
